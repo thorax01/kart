@@ -92,6 +92,7 @@
   #styrZon { position: absolute; left: 0; top: 25%; bottom: 0; width: 50%; pointer-events: auto; touch-action: none; }
   #styrRing { position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.06); opacity: 0; transition: opacity 0.15s; }
   #styrRing div { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: rgba(255,255,255,0.55); box-shadow: 0 0 14px rgba(255,255,255,0.4); }
+  #styrRing.luta { opacity: 0.8; left: 110px !important; top: auto !important; bottom: 20px; margin: 0 0 0 -75px; }
   #styrTips { position: absolute; left: 18px; bottom: calc(env(safe-area-inset-bottom) + 18px); font-size: 13px; color: rgba(255,255,255,0.55); }
   .tknapp { position: absolute; pointer-events: auto; touch-action: none; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-style: italic;
     background: rgba(10, 8, 20, 0.45); border: 2px solid rgba(255,255,255,0.4); color: #fff; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
@@ -177,7 +178,7 @@
   <h2>Så kör du</h2>
   <p class="tips-text">
     <b>Gasen</b> sköts automatiskt.<br>
-    <b>Styr:</b> sätt tummen på vänster halva och dra åt sidan (eller välj <i>Luta</i> i Inställningar och luta telefonen).<br>
+    <b>Styr:</b> sätt tummen på vänster halva och dra åt sidan. Eller välj <i>Luta</i> i Inställningar och vrid telefonen som en ratt. Är styrningen för känslig, välj <i>Känslighet: Låg</i>.<br>
     <b>Drift:</b> håll in DRIFT medan du svänger. Gnistorna från bakhjulen blir blå, sedan orange och till sist lila. Släpp för en miniturbo – ju längre drift, desto längre turbo.<br>
     <b>Startturbo:</b> håll in DRIFT när det står 1 i nedräkningen.<br>
     <b>Kristaller</b> på banan ger ett föremål. Tryck på föremålsknappen för att använda det:<br>
@@ -196,11 +197,13 @@
 <section class="panel" id="inst" hidden>
   <h2>Inställningar</h2>
   <div class="inst-rad"><span>Styrning</span><div class="val" data-inst="styrning"><button data-v="dra">Dra</button><button data-v="luta">Luta</button></div></div>
+  <div class="inst-rad"><span>Känslighet</span><div class="val" data-inst="kanslighet"><button data-v="lag">Låg</button><button data-v="normal">Normal</button><button data-v="hog">Hög</button></div></div>
+  <div class="inst-rad"><span>Styrhjälp</span><div class="val" data-inst="styrhjalp"><button data-v="pa">På</button><button data-v="av">Av</button></div></div>
   <div class="inst-rad"><span>Grafik</span><div class="val" data-inst="grafik"><button data-v="max">Max</button><button data-v="snygg">Snygg</button><button data-v="snabb">Snabb</button></div></div>
   <div class="inst-rad"><span>Ljud</span><div class="val" data-inst="ljud"><button data-v="pa">På</button><button data-v="av">Av</button></div></div>
   <div class="inst-rad"><span>Musik</span><div class="val" data-inst="musik"><button data-v="pa">På</button><button data-v="av">Av</button></div></div>
   <div class="inst-rad"><span>Vibration</span><div class="val" data-inst="vibration"><button data-v="pa">På</button><button data-v="av">Av</button></div></div>
-  <p class="tips-text"><i>Max</i> ger full upplösning, mjukast skuggor och mest glöd. Välj <i>Snabb</i> om spelet hackar på telefonen.</p>
+  <p class="tips-text"><i>Luta:</i> håll telefonen på tvären och vrid den som en ratt. <i>Styrhjälp</i> rätar upp kartan längs vägen när du inte styr och hjälper dig bort från kanten.<br><i>Max</i> ger full upplösning, mjukast skuggor och mest glöd. Välj <i>Snabb</i> om spelet hackar på telefonen.</p>
   <button class="huvud" data-tillbaka>Klar</button>
 </section>
 

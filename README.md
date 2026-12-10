@@ -12,7 +12,11 @@ Installera på Android: öppna `https://thorax01.github.io/kart/` i Chrome och v
 
 - **Gas** sköts automatiskt.
 - **Styra:** sätt tummen på vänster halva och dra åt sidan. Under Inställningar kan
-  du välja att luta telefonen i stället.
+  du välja *Luta* i stället: håll telefonen på tvären och vrid den som en ratt
+  (accelerometern mäter vinkeln, fullt utslag vid ungefär 26°).
+- **Känslighet** (Låg, Normal, Hög) styr hur långt man drar eller vrider för fullt
+  rattutslag. **Styrhjälp** rätar upp kartan längs vägen när man inte styr och drar den
+  bort från kanten.
 - **Drift:** håll in DRIFT medan du svänger. Gnistorna från bakhjulen blir blå, orange
   och sist lila. Släpp för en miniturbo, och ju längre driften varit desto längre blir turbon.
 - **Startturbo:** håll in DRIFT när det står 1 i nedräkningen.

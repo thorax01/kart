@@ -66,7 +66,7 @@ export function skapaLopp(bana, deltagare, spelarIndex, nivaNamn, handelse) {
     if (!startat) { styr = 0; gas = 0; broms = false; }
     if (k.klar && !k.ai) { gas = 0.6; }
     if (k.snurr > 0) { k.snurr -= dt; styr = 0; gas = 0; k.drift.aktiv = false; }
-    k.styr += (styr - k.styr) * Math.min(1, dt * 10);
+    k.styr += (styr - k.styr) * Math.min(1, dt * (k.ai ? 10 : 6));
 
     // Drift
     const d = k.drift;
@@ -92,10 +92,19 @@ export function skapaLopp(bana, deltagare, spelarIndex, nivaNamn, handelse) {
     else {
       const f = Math.min(1, Math.abs(k.fart) / 6) * (1 - 0.3 * Math.min(1, Math.abs(k.fart) / niva.maxfart));
       vrid = k.styr * 2.3 * f * Math.sign(k.fart || 1);
+      if (!k.ai) vrid *= 0.82;   // spelarens kart svänger lite lugnare i hög fart
     }
     if (k.iLuften) vrid *= 0.5;
     if (k.snurr > 0) vrid = 0;
     k.yaw -= vrid * dt;
+    // Styrhjälp: när spelaren inte styr rätas kartan upp längs vägen, och den dras bort från kanten
+    if (!k.ai && inp.hjalp && !d.aktiv && k.snurr <= 0 && !k.iLuften && k.fart > 4) {
+      const langs = Math.atan2(-bana.tx[k.idx], -bana.tz[k.idx]);
+      let dv = langs - k.yaw; dv = Math.atan2(Math.sin(dv), Math.cos(dv));
+      if (Math.abs(k.off) > bana.halv - 2) dv += Math.sign(k.off) * 0.14 * Math.min(1, (Math.abs(k.off) - bana.halv + 2) / 2);
+      const fri = 1 - Math.min(1, Math.abs(k.styr) * 2.2);   // mindre hjälp ju mer spelaren styr själv
+      if (Math.abs(dv) < 0.8) k.yaw += dv * Math.min(1, dt * 1.8 * fri);
+    }
 
     // Fart
     let mal = gas * maxfart;

@@ -15,7 +15,7 @@ const $ = (id) => document.getElementById(id);
 
 // ---------- Inställningar och sparat ----------
 const INST = "fartfest-installningar", REKORD = "fartfest-rekord";
-const inst = Object.assign({ grafik: "snygg", styrning: "dra", ljud: "pa", musik: "pa", vibration: "pa", niva: "normal", forare: 0, bana: 0 },
+const inst = Object.assign({ grafik: "snygg", styrning: "dra", kanslighet: "normal", styrhjalp: "pa", ljud: "pa", musik: "pa", vibration: "pa", niva: "normal", forare: 0, bana: 0 },
   JSON.parse(localStorage.getItem(INST) || "{}"));
 const sparaInst = () => localStorage.setItem(INST, JSON.stringify(inst));
 const rekord = JSON.parse(localStorage.getItem(REKORD) || "{}");
@@ -630,6 +630,7 @@ zon.addEventListener("pointerdown", (e) => {
   ljud.startaLjud();
   if (inst.styrning === "luta") return;
   styrPekare = e.pointerId; styrStart = e.clientX;
+  ring.classList.remove("luta");
   zon.setPointerCapture(e.pointerId);
   const r = zon.getBoundingClientRect();
   ring.style.left = (e.clientX - r.left) + "px"; ring.style.top = (e.clientY - r.top) + "px"; ring.style.opacity = 1;
@@ -637,7 +638,8 @@ zon.addEventListener("pointerdown", (e) => {
 });
 zon.addEventListener("pointermove", (e) => {
   if (e.pointerId !== styrPekare) return;
-  const bredd = Math.min(innerWidth * 0.14, 90);
+  // hur långt man drar för fullt rattutslag (längre = lugnare styrning)
+  const bredd = Math.min(innerWidth * 0.28, { lag: 170, normal: 130, hog: 95 }[inst.kanslighet] || 130);
   styr.x = Math.max(-1, Math.min(1, (e.clientX - styrStart) / bredd));
   ring.firstElementChild.style.transform = `translateX(${styr.x * 45}px)`;
 });
@@ -652,11 +654,23 @@ function knapp(id, ner, upp) {
 knapp("knappDrift", () => (styr.drift = true), () => (styr.drift = false));
 knapp("knappBroms", () => (styr.broms = true), () => (styr.broms = false));
 knapp("knappForemal", () => (styr.foremal = true));
-addEventListener("deviceorientation", (e) => {
-  if (inst.styrning !== "luta" || e.beta == null) return;
-  const v = (screen.orientation && screen.orientation.angle) || window.orientation || 0;
-  const lut = v === 90 ? e.beta : v === -90 || v === 270 ? -e.beta : e.gamma;
-  styr.luta = Math.max(-1, Math.min(1, lut / 22));
+// Luta: vrid telefonen som en ratt. Tyngdkraften mäts med accelerometern och ger rattvinkeln,
+// oavsett om telefonen hålls på tvären eller på höjden.
+const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent);
+let lutaRa = 0;
+addEventListener("devicemotion", (e) => {
+  const a = e.accelerationIncludingGravity;
+  if (!a || a.x == null) return;
+  const v = (((screen.orientation ? screen.orientation.angle : window.orientation) || 0) + 360) % 360;
+  let sin = v === 90 ? a.y : v === 270 ? -a.y : v === 180 ? a.x : -a.x;
+  sin /= 9.81;
+  if (IOS) sin = -sin;
+  lutaRa += (sin - lutaRa) * 0.35;
+  const max = Math.sin(({ lag: 34, normal: 26, hog: 18 }[inst.kanslighet] || 26) * Math.PI / 180);
+  let x = lutaRa / max;
+  x = Math.abs(x) < 0.07 ? 0 : (x - Math.sign(x) * 0.07) / 0.93;   // liten död zon
+  styr.luta = Math.max(-1, Math.min(1, x));
+  if (inst.styrning === "luta" && lage === "lopp") ring.firstElementChild.style.transform = `translateX(${styr.luta * 45}px)`;
 });
 const TV = ["ArrowLeft", "KeyA"], TH = ["ArrowRight", "KeyD"], TB = ["ArrowDown", "KeyS"], TD = ["Space", "ShiftLeft", "ShiftRight", "KeyZ"], TF = ["KeyX", "KeyE", "ControlLeft", "Enter"];
 addEventListener("keydown", (e) => {
@@ -676,9 +690,11 @@ addEventListener("keyup", (e) => {
 });
 function spelarInmatning() {
   let x = inst.styrning === "luta" ? styr.luta : styr.x;
+  // mjuk kurva: små rörelser ger små utslag, fullt utslag bara längst ut
+  x = Math.sign(x) * Math.pow(Math.abs(x), 1.5);
   if (styr.tangentV) x = -1; if (styr.tangentH) x = 1;
   const f = styr.foremal; styr.foremal = false;
-  return { styr: x, gas: styr.broms ? 0 : 1, broms: styr.broms, drift: styr.drift, foremal: f };
+  return { styr: x, gas: styr.broms ? 0 : 1, broms: styr.broms, drift: styr.drift, foremal: f, hjalp: inst.styrhjalp === "pa" };
 }
 
 // ---------- Loopen ----------
@@ -755,7 +771,9 @@ function visaPanel(id) {
   const ispel = ["nedrakning", "lopp", "mal", "paus", "resultat"].includes(lage);
   $("hud").hidden = !ispel || lage === "resultat";
   $("kontroller").hidden = !(lage === "lopp" || lage === "nedrakning");
-  $("styrTips").hidden = inst.styrning === "luta";
+  $("styrTips").textContent = inst.styrning === "luta" ? "Vrid telefonen som en ratt för att styra" : "Dra åt sidorna för att styra";
+  // i lutläget visas ratt-indikatorn hela tiden nere till vänster
+  if (inst.styrning === "luta" && (lage === "lopp" || lage === "nedrakning")) ring.classList.add("luta"); else ring.classList.remove("luta");
   $("laddar").hidden = lage !== "laddar";
 }
 function visaMeny() {
@@ -868,7 +886,7 @@ document.querySelectorAll("[data-inst]").forEach((grp) => grp.querySelectorAll("
   inst[namn] = b.dataset.v; sparaInst(); visaInst();
   ljud.startaLjud(); ljud.stallIn(inst.ljud === "pa", inst.musik === "pa");
   if (namn === "niva" && lage === "banval") visaBanval();
-  if (namn === "styrning" && inst.styrning === "luta" && typeof DeviceOrientationEvent !== "undefined" && DeviceOrientationEvent.requestPermission) DeviceOrientationEvent.requestPermission().catch(() => {});
+  if (namn === "styrning" && inst.styrning === "luta" && typeof DeviceMotionEvent !== "undefined" && DeviceMotionEvent.requestPermission) DeviceMotionEvent.requestPermission().catch(() => {});
   if (namn === "grafik" && gammal !== inst.grafik) {
     if (lage === "paus" ? confirm("Byta grafik? Loppet startar om.") : true) location.reload();
   }
