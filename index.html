@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Fartfest</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#14121f">
+<meta name="mobile-web-app-capable" content="yes">
+<style>
+  :root {
+    color-scheme: dark;
+    --panel: rgba(18, 16, 32, 0.82); --kant: rgba(255, 255, 255, 0.14); --text: #f5f2ff; --dov: #aaa3c4;
+    --accent: #ff3d6e; --accent2: #ffb13d; --knapp: rgba(255, 255, 255, 0.08); --knapp-tryck: rgba(255, 255, 255, 0.2);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #0c0b14; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); user-select: none; -webkit-user-select: none; overscroll-behavior: none; -webkit-touch-callout: none; }
+  #duk { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+  [hidden] { display: none !important; }
+
+  .panel {
+    position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    width: min(420px, calc(100% - 28px)); max-height: calc(100% - 24px); overflow-y: auto;
+    padding: 22px 20px 20px; text-align: center; background: var(--panel); border: 1px solid var(--kant); border-radius: 24px;
+    box-shadow: 0 20px 60px rgba(0, 0, 0, 0.55); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    animation: in 0.3s cubic-bezier(.2, .9, .3, 1.2);
+  }
+  .panel.nere { top: auto; bottom: calc(env(safe-area-inset-bottom) + 12px); transform: translateX(-50%); animation: upp 0.3s cubic-bezier(.2, .9, .3, 1.2); }
+  @keyframes in { from { opacity: 0; transform: translate(-50%, -46%) scale(0.96); } }
+  @keyframes upp { from { opacity: 0; transform: translate(-50%, 20px); } }
+  h1 { margin: 0; font-size: 52px; font-weight: 900; font-style: italic; letter-spacing: 0.02em;
+       background: linear-gradient(100deg, var(--accent), var(--accent2)); -webkit-background-clip: text; background-clip: text; color: transparent;
+       filter: drop-shadow(0 4px 14px rgba(255, 61, 110, 0.4)); }
+  h2 { margin: 0 0 12px; font-size: 23px; font-style: italic; }
+  .under { margin: 4px 0 18px; color: var(--dov); font-size: 15px; line-height: 1.4; }
+  .knappar { display: flex; flex-direction: column; gap: 10px; }
+  .rad { display: flex; gap: 10px; }
+  .rad > * { flex: 1; }
+  button { font: inherit; color: var(--text); border: 1px solid var(--kant); background: var(--knapp); border-radius: 15px; padding: 13px 14px; font-size: 17px; font-weight: 700; cursor: pointer; transition: transform 0.12s, background 0.15s; }
+  button:active { transform: scale(0.97); background: var(--knapp-tryck); }
+  button.huvud { background: linear-gradient(120deg, var(--accent), var(--accent2)); border: none; color: #1a0b12; font-weight: 900; font-size: 19px; font-style: italic; }
+  .inst-rad { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 10px 0; text-align: left; }
+  .inst-rad > span { font-weight: 600; }
+  .val { display: flex; gap: 3px; background: var(--knapp); border-radius: 14px; padding: 3px; border: 1px solid var(--kant); }
+  .val button { border: none; background: transparent; padding: 8px 11px; font-size: 14px; border-radius: 11px; }
+  .val button.vald { background: linear-gradient(120deg, var(--accent), var(--accent2)); color: #1a0b12; }
+  .tips-text { font-size: 13.5px; color: var(--dov); text-align: left; margin: 4px 0 14px; line-height: 1.5; }
+
+  /* Förarval */
+  #forarNamn { font-size: 26px; font-weight: 900; font-style: italic; margin: 0 0 12px; }
+  .forarRad { display: flex; align-items: center; gap: 10px; }
+  .forarRad > button { width: 52px; height: 52px; padding: 0; font-size: 24px; flex: none; }
+  .prickar { flex: 1; display: flex; justify-content: center; gap: 7px; flex-wrap: wrap; }
+  .prickar span { width: 22px; height: 22px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.25); cursor: pointer; }
+  .prickar span.vald { border-color: #fff; transform: scale(1.2); box-shadow: 0 0 10px rgba(255,255,255,0.6); }
+
+  /* Banval */
+  .banor { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .bankort { text-align: left; padding: 12px 14px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; }
+  .bankort b { font-size: 18px; font-style: italic; }
+  .bankort small { grid-column: 1; color: var(--dov); font-weight: 500; font-size: 13px; }
+  .bankort em { grid-row: 1 / span 2; grid-column: 2; align-self: center; font-style: normal; font-size: 13px; color: var(--accent2); text-align: right; }
+  .bankort.vald { border-color: var(--accent2); background: rgba(255, 177, 61, 0.14); }
+
+  /* HUD */
+  #hud { position: fixed; inset: 0; pointer-events: none; }
+  .hud-topp { position: absolute; left: 0; right: 0; top: calc(env(safe-area-inset-top) + 8px); display: flex; align-items: flex-start; justify-content: space-between; padding: 0 12px; gap: 10px; }
+  .bricka { background: rgba(10, 8, 20, 0.55); border: 1px solid var(--kant); border-radius: 14px; padding: 6px 12px; font-weight: 800; font-variant-numeric: tabular-nums; backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+  #placering { font-size: 46px; font-weight: 900; font-style: italic; line-height: 1; padding: 4px 14px 6px; text-shadow: 0 3px 0 rgba(0,0,0,0.4); }
+  #placering small { font-size: 0.45em; }
+  .vanster { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+  #varv, #tid { font-size: 15px; }
+  #foremalRuta { width: 76px; height: 76px; border-radius: 20px; display: grid; place-items: center; font-size: 44px; background: rgba(10, 8, 20, 0.6); border: 2px solid rgba(255,255,255,0.35); box-shadow: inset 0 0 20px rgba(255,255,255,0.1); }
+  #foremalRuta.snurrar { animation: skak 0.1s infinite; }
+  @keyframes skak { 50% { transform: scale(1.06); } }
+  .hoger { display: flex; gap: 8px; align-items: flex-start; }
+  #karta { width: 120px; height: 120px; border-radius: 14px; background: rgba(10, 8, 20, 0.45); border: 1px solid var(--kant); }
+  #knappPaus { pointer-events: auto; width: 46px; height: 46px; padding: 0; border-radius: 14px; background: rgba(10, 8, 20, 0.6); font-size: 18px; }
+  @media (max-height: 460px) { #karta { width: 96px; height: 96px; } #placering { font-size: 38px; } #foremalRuta { width: 64px; height: 64px; font-size: 36px; } }
+
+  #stort { position: fixed; left: 50%; top: 36%; transform: translate(-50%, -50%); font-size: clamp(60px, 18vmin, 150px); font-weight: 900; font-style: italic; color: #fff; pointer-events: none;
+    text-shadow: 0 0 30px var(--accent), 0 6px 0 rgba(0,0,0,0.35); opacity: 0; white-space: nowrap; }
+  #stort.visa { animation: pang 0.9s ease-out forwards; }
+  #stort.liten { font-size: clamp(30px, 8vmin, 64px); }
+  @keyframes pang { 0% { opacity: 0; transform: translate(-50%, -50%) scale(2); } 15% { opacity: 1; transform: translate(-50%, -50%) scale(1); } 75% { opacity: 1; } 100% { opacity: 0; transform: translate(-50%, -50%) scale(0.9); } }
+
+  /* Touchkontroller */
+  #kontroller { position: fixed; inset: 0; pointer-events: none; }
+  #styrZon { position: absolute; left: 0; top: 25%; bottom: 0; width: 50%; pointer-events: auto; touch-action: none; }
+  #styrRing { position: absolute; width: 150px; height: 150px; margin: -75px 0 0 -75px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.35); background: rgba(255,255,255,0.06); opacity: 0; transition: opacity 0.15s; }
+  #styrRing div { position: absolute; left: 50%; top: 50%; width: 60px; height: 60px; margin: -30px 0 0 -30px; border-radius: 50%; background: rgba(255,255,255,0.55); box-shadow: 0 0 14px rgba(255,255,255,0.4); }
+  #styrTips { position: absolute; left: 18px; bottom: calc(env(safe-area-inset-bottom) + 18px); font-size: 13px; color: rgba(255,255,255,0.55); }
+  .tknapp { position: absolute; pointer-events: auto; touch-action: none; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-style: italic;
+    background: rgba(10, 8, 20, 0.45); border: 2px solid rgba(255,255,255,0.4); color: #fff; backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); }
+  .tknapp.tryckt { background: rgba(255, 61, 110, 0.55); transform: scale(0.94); }
+  #knappDrift { right: calc(env(safe-area-inset-right) + 22px); bottom: calc(env(safe-area-inset-bottom) + 22px); width: 112px; height: 112px; font-size: 18px; }
+  #knappForemal { right: calc(env(safe-area-inset-right) + 142px); bottom: calc(env(safe-area-inset-bottom) + 36px); width: 82px; height: 82px; font-size: 32px; }
+  #knappBroms { right: calc(env(safe-area-inset-right) + 40px); bottom: calc(env(safe-area-inset-bottom) + 150px); width: 64px; height: 64px; font-size: 12px; }
+  #knappDrift.niva1 { box-shadow: 0 0 24px #4aa8ff; border-color: #8fd0ff; }
+  #knappDrift.niva2 { box-shadow: 0 0 24px #ff9a2a; border-color: #ffc27a; }
+  #knappDrift.niva3 { box-shadow: 0 0 28px #d04aff; border-color: #ea9fff; }
+
+  #resultat table { width: 100%; border-collapse: collapse; margin: 4px 0 16px; font-variant-numeric: tabular-nums; }
+  #resultat td { padding: 7px 6px; border-bottom: 1px solid var(--kant); text-align: left; }
+  #resultat td:last-child { text-align: right; color: var(--dov); }
+  #resultat tr.du td { color: var(--accent2); font-weight: 800; }
+  #resultat .prick { display: inline-block; width: 12px; height: 12px; border-radius: 50%; margin-right: 8px; vertical-align: -1px; }
+  #laddar { position: fixed; inset: 0; display: grid; place-items: center; font-size: 22px; font-style: italic; font-weight: 800; background: #0c0b14; }
+  #felruta { position: fixed; inset: 0; display: grid; place-items: center; padding: 24px; text-align: center; color: #eee; background: #0c0b14; }
+</style>
+<script type="importmap">
+  { "imports": { "three": "./lib/three/three.module.js", "three/addons/": "./lib/three/addons/" } }
+</script>
+</head>
+<body>
+<canvas id="duk"></canvas>
+
+<div id="hud" hidden>
+  <div class="hud-topp">
+    <div class="vanster">
+      <div class="bricka" id="placering">1<small>:a</small></div>
+      <div class="bricka" id="varv">Varv 1/3</div>
+      <div class="bricka" id="tid">0:00.00</div>
+    </div>
+    <div id="foremalRuta"></div>
+    <div class="hoger">
+      <canvas id="karta" width="240" height="240"></canvas>
+      <button id="knappPaus" aria-label="Paus">❚❚</button>
+    </div>
+  </div>
+</div>
+<div id="kontroller" hidden>
+  <div id="styrZon"><div id="styrRing"><div></div></div></div>
+  <div id="styrTips">Dra åt sidorna för att styra</div>
+  <div class="tknapp" id="knappBroms">BROMS</div>
+  <div class="tknapp" id="knappForemal">🎁</div>
+  <div class="tknapp" id="knappDrift">DRIFT</div>
+</div>
+<div id="stort"></div>
+
+<section class="panel" id="meny" hidden>
+  <h1>FARTFEST</h1>
+  <p class="under">Kartracing mot sju datorförare. Drifta genom kurvorna, ladda turbo och använd det du hittar i kristallerna.</p>
+  <div class="knappar">
+    <button class="huvud" id="knappSpela">Kör!</button>
+    <div class="rad"><button id="knappHjalp">Så kör du</button><button id="knappInst">Inställningar</button></div>
+  </div>
+</section>
+
+<section class="panel nere" id="forarval" hidden>
+  <p id="forarNamn"></p>
+  <div class="forarRad">
+    <button id="forarFore" aria-label="Föregående">‹</button>
+    <div class="prickar" id="forarPrickar"></div>
+    <button id="forarNasta" aria-label="Nästa">›</button>
+  </div>
+  <div class="rad" style="margin-top:14px">
+    <button data-tillbaka>Tillbaka</button>
+    <button class="huvud" id="knappValjForare">Välj</button>
+  </div>
+</section>
+
+<section class="panel" id="banval" hidden>
+  <h2>Välj bana</h2>
+  <div class="banor" id="banLista"></div>
+  <div class="inst-rad"><span>Fart</span><div class="val" data-inst="niva"><button data-v="lugn">Lugn</button><button data-v="normal">Normal</button><button data-v="snabb">Snabb</button></div></div>
+  <div class="rad" style="margin-top:12px">
+    <button id="banTillbaka">Tillbaka</button>
+    <button class="huvud" id="knappStarta">Starta</button>
+  </div>
+</section>
+
+<section class="panel" id="hjalp" hidden>
+  <h2>Så kör du</h2>
+  <p class="tips-text">
+    <b>Gasen</b> sköts automatiskt.<br>
+    <b>Styr:</b> sätt tummen på vänster halva och dra åt sidan (eller välj <i>Luta</i> i Inställningar och luta telefonen).<br>
+    <b>Drift:</b> håll in DRIFT medan du svänger. Gnistorna från bakhjulen blir blå, sedan orange och till sist lila. Släpp för en miniturbo – ju längre drift, desto längre turbo.<br>
+    <b>Startturbo:</b> håll in DRIFT när det står 1 i nedräkningen.<br>
+    <b>Kristaller</b> på banan ger ett föremål. Tryck på föremålsknappen för att använda det:<br>
+    ⚡ Turbo – en rejäl fartökning.<br>
+    🚀 Raket – letar upp föraren framför dig.<br>
+    🔮 Studsboll – skjuts rakt fram och studsar mot kanterna.<br>
+    💧 Oljefläck – läggs bakom dig, den som kör på den snurrar.<br>
+    🛡️ Sköld – skyddar mot en träff.<br>
+    <b>Orange pilar</b> på vägen ger turbo. Utanför vägen går det trögt.<br><br>
+    På datorn: piltangenter eller WASD, mellanslag = drift, X = föremål, S/nedåtpil = broms, Esc = paus.<br><br>
+    Spelet är roligast med telefonen på tvären.
+  </p>
+  <button class="huvud" data-tillbaka>Tillbaka</button>
+</section>
+
+<section class="panel" id="inst" hidden>
+  <h2>Inställningar</h2>
+  <div class="inst-rad"><span>Styrning</span><div class="val" data-inst="styrning"><button data-v="dra">Dra</button><button data-v="luta">Luta</button></div></div>
+  <div class="inst-rad"><span>Grafik</span><div class="val" data-inst="grafik"><button data-v="max">Max</button><button data-v="snygg">Snygg</button><button data-v="snabb">Snabb</button></div></div>
+  <div class="inst-rad"><span>Ljud</span><div class="val" data-inst="ljud"><button data-v="pa">På</button><button data-v="av">Av</button></div></div>
+  <div class="inst-rad"><span>Musik</span><div class="val" data-inst="musik"><button data-v="pa">På</button><button data-v="av">Av</button></div></div>
+  <div class="inst-rad"><span>Vibration</span><div class="val" data-inst="vibration"><button data-v="pa">På</button><button data-v="av">Av</button></div></div>
+  <p class="tips-text"><i>Max</i> ger full upplösning, mjukast skuggor och mest glöd. Välj <i>Snabb</i> om spelet hackar på telefonen.</p>
+  <button class="huvud" data-tillbaka>Klar</button>
+</section>
+
+<section class="panel" id="paus" hidden>
+  <h2>Paus</h2>
+  <div class="knappar">
+    <button class="huvud" id="knappFortsatt">Fortsätt</button>
+    <button id="knappOmstart">Börja om loppet</button>
+    <button id="knappPausInst">Inställningar</button>
+    <button id="knappAvsluta">Till menyn</button>
+  </div>
+</section>
+
+<section class="panel" id="resultat" hidden>
+  <h2 id="resRubrik">Resultat</h2>
+  <p class="under" id="resText"></p>
+  <table id="resTabell"></table>
+  <div class="rad">
+    <button id="knappResMeny">Menyn</button>
+    <button id="knappIgen">Kör igen</button>
+    <button class="huvud" id="knappNastaBana">Nästa bana</button>
+  </div>
+</section>
+
+<div id="laddar" hidden>Bygger banan …</div>
+
+<script type="module" src="js/spel.js"></script>
+<script>
+  window.addEventListener("error", function (e) {
+    if (document.getElementById("felruta")) return;
+    var d = document.createElement("div"); d.id = "felruta";
+    d.textContent = "Något gick fel: " + (e.message || e) + " – prova att ladda om sidan.";
+    document.body.appendChild(d);
+  });
+</script>
+</body>
+</html>
