@@ -2,7 +2,7 @@
 // Strategi "nätverk först": med uppkoppling hämtas alltid senaste versionen,
 // utan uppkoppling används den sparade kopian.
 
-var CACHE = "fartfest-v2";
+var CACHE = "fartfest-v3";
 var FILES = [
   "./", "index.html", "manifest.webmanifest", "icon-192.png", "icon-512.png",
   "js/spel.js", "js/bana.js", "js/kart.js", "js/lopp.js", "js/effekter.js", "js/geo.js", "js/ljud.js",

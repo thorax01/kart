@@ -186,7 +186,7 @@ export function byggKart(forare, snabb = false) {
     const styr = new THREE.Group();
     styr.position.set(x, r, z);
     const hj = bygghjul(r, b, faelg);
-    if (x < 0) hj.rotation.y = Math.PI;     // fälgen utåt
+    hj.rotation.y = x < 0 ? -Math.PI / 2 : Math.PI / 2;     // axeln längs x, fälgen utåt
     const snurr = new THREE.Group();
     snurr.add(hj);
     styr.add(snurr);
